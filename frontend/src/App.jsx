@@ -1,57 +1,52 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import './App.css'; // <--- IMPORT THE NEW CSS
+
+// Use the Vercel variable or fallback to localhost
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 function App() {
   const [status, setStatus] = useState("Connecting...");
   const [readings, setReadings] = useState([]);
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
   useEffect(() => {
-    // Check Backend Status
-    axios.get('http://localhost:8000/')
+    // Check Status
+    axios.get(`${API_URL}/`)
       .then(res => setStatus("ONLINE"))
       .catch(err => setStatus("OFFLINE"));
 
-    // Poll Data every 2 seconds
+    // Poll Data
     const interval = setInterval(fetchReadings, 2000);
     return () => clearInterval(interval);
   }, []);
 
   const fetchReadings = () => {
-    axios.get('http://localhost:8000/readings/')
+    axios.get(`${API_URL}/readings/`)
       .then(res => {
-        // Reverse array so chart goes Left (Old) -> Right (New)
         const data = res.data.reverse(); 
         setReadings(data);
       })
       .catch(err => console.error(err));
   };
 
-  // --- STYLING & LOGIC ---
-  const latest = readings[readings.length - 1] || {}; // Get the newest item (last in reversed array)
+  // --- LOGIC ---
+  const latest = readings[readings.length - 1] || {};
   const isCritical = latest.status === "CRITICAL_FIRE";
   const isWarning = latest.status === "WARNING";
 
-  // Dynamic Theme Colors
+  // Dynamic Colors (We still keep these in JS because they change logically)
   const accentColor = isCritical ? '#ff003c' : (isWarning ? '#ffa600' : '#00f2ff');
   const bgGradient = isCritical 
     ? 'linear-gradient(135deg, #2b0000 0%, #000000 100%)' 
     : 'linear-gradient(135deg, #0f172a 0%, #000000 100%)';
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      background: bgGradient,
-      color: '#e2e8f0',
-      fontFamily: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-      padding: '20px',
-      transition: 'background 0.5s ease'
-    }}>
+    <div className="dashboard-container" style={{ background: bgGradient }}>
       
       {/* HEADER */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px', borderBottom: `1px solid ${accentColor}`, paddingBottom: '10px' }}>
-        <h1 style={{ margin: 0, textTransform: 'uppercase', letterSpacing: '2px', textShadow: `0 0 10px ${accentColor}` }}>
+      <header style={{ borderColor: accentColor }}>
+        <h1 style={{ textShadow: `0 0 10px ${accentColor}` }}>
           🛡️ Nexus Command
         </h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -67,29 +62,29 @@ function App() {
       </header>
 
       {/* MAIN GRID */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: '20px', height: 'calc(100vh - 120px)' }}>
+      <div className="main-grid">
         
-        {/* LEFT COLUMN: CHART & BIG STATS */}
+        {/* LEFT COLUMN */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           
-          {/* 1. Big Status Card */}
-          <div style={cardStyle(accentColor)}>
+          {/* 1. Status Card */}
+          <div className="glass-card" style={{ borderColor: `${accentColor}44` }}>
             <h3 style={{ margin: '0 0 10px 0', opacity: 0.7 }}>CURRENT SECTOR TEMP</h3>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '15px' }}>
-              <span style={{ fontSize: '4rem', fontWeight: 'bold', color: accentColor }}>
+            <div className="temp-display">
+              <span className="big-temp" style={{ color: accentColor }}>
                 {latest.temperature || "--"}°C
               </span>
-              <span style={{ fontSize: '1.5rem', textTransform: 'uppercase', letterSpacing: '1px', color: accentColor }}>
+              <span className="status-text" style={{ color: accentColor }}>
                 {latest.status || "NO SIGNAL"}
               </span>
             </div>
             <p style={{ margin: 0, opacity: 0.5, fontSize: '0.9rem' }}>Device ID: {latest.device_id || "Searching..."}</p>
           </div>
 
-          {/* 2. The Chart */}
-          <div style={{ ...cardStyle(accentColor), flex: 1, minHeight: '300px' }}>
+          {/* 2. Chart Card */}
+          <div className="glass-card" style={{ flex: 1, borderColor: `${accentColor}44` }}>
             <h3 style={{ margin: '0 0 20px 0', opacity: 0.7 }}>THERMAL HISTORY (Live)</h3>
-            <ResponsiveContainer width="100%" height="90%">
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart data={readings}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#333" />
                 <XAxis dataKey="timestamp" tick={false} />
@@ -113,18 +108,14 @@ function App() {
         </div>
 
         {/* RIGHT COLUMN: LOGS */}
-        <div style={{ ...cardStyle(accentColor), overflowY: 'auto' }}>
+        <div className="glass-card log-container" style={{ borderColor: `${accentColor}44`, overflowY: 'hidden' }}>
           <h3 style={{ margin: '0 0 15px 0', opacity: 0.7, borderBottom: '1px solid #333', paddingBottom: '10px' }}>
             EVENT LOG
           </h3>
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-            {/* Show reversed array again so newest is at top of list */}
+          <ul className="log-list">
             {[...readings].reverse().map((r, i) => (
-              <li key={i} style={{ 
-                marginBottom: '10px', 
-                padding: '10px', 
-                background: 'rgba(255,255,255,0.03)', 
-                borderLeft: `3px solid ${r.status === 'CRITICAL_FIRE' ? '#ff003c' : (r.status === 'WARNING' ? '#ffa600' : '#00f2ff')}` 
+              <li key={i} className="log-item" style={{ 
+                borderColor: r.status === 'CRITICAL_FIRE' ? '#ff003c' : (r.status === 'WARNING' ? '#ffa600' : '#00f2ff') 
               }}>
                 <div style={{ fontSize: '0.8rem', opacity: 0.5 }}>{r.timestamp.split('T')[1].split('.')[0]}</div>
                 <div style={{ fontWeight: 'bold' }}>{r.temperature}°C</div>
@@ -138,17 +129,5 @@ function App() {
     </div>
   );
 }
-
-// Helper for Glassmorphism Card Style
-const cardStyle = (borderColor) => ({
-  background: 'rgba(25, 25, 35, 0.6)',
-  backdropFilter: 'blur(10px)',
-  borderRadius: '12px',
-  padding: '20px',
-  border: `1px solid rgba(255, 255, 255, 0.1)`,
-  boxShadow: '0 4px 30px rgba(0, 0, 0, 0.5)',
-  transition: 'border-color 0.3s ease',
-  borderColor: `${borderColor}44` // Adds transparency to the border color
-});
 
 export default App;

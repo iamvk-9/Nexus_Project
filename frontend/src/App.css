@@ -1,42 +1,126 @@
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+/* frontend/src/App.css */
+
+/* GLOBAL RESET */
+body, html {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
-}
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
-}
-.logo.react:hover {
-  filter: drop-shadow(0 0 2em #61dafbaa);
+/* MAIN CONTAINER (Responsive) */
+.dashboard-container {
+  min-height: 100vh;
+  color: #e2e8f0;
+  padding: 20px;
+  transition: background 0.5s ease;
+  
+  /* Flexbox is better than Grid for stacking on mobile */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-@keyframes logo-spin {
-  from {
-    transform: rotate(0deg);
+/* HEADER */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid; /* Color handled by JS */
+}
+
+h1 {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 1.5rem;
+}
+
+/* GRID LAYOUT (Desktop Default) */
+.main-grid {
+  display: grid;
+  grid-template-columns: 1fr 300px; /* Chart takes space, Log takes 300px */
+  gap: 20px;
+  height: calc(100vh - 100px);
+}
+
+/* CARD STYLES (Glassmorphism) */
+.glass-card {
+  background: rgba(25, 25, 35, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+
+/* STATS TEXT */
+.temp-display {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+}
+
+.big-temp {
+  font-size: 4rem;
+  font-weight: bold;
+}
+
+.status-text {
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* LOG LIST */
+.log-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto; /* Scroll if list is long */
+  height: 100%;
+}
+
+.log-item {
+  margin-bottom: 10px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border-left: 3px solid; /* Color handled by JS */
+}
+
+/* --- MOBILE RESPONSIVENESS --- */
+@media (max-width: 768px) {
+  .dashboard-container {
+    padding: 10px;
   }
-  to {
-    transform: rotate(360deg);
+
+  h1 {
+    font-size: 1.2rem; /* Smaller Title */
   }
-}
 
-@media (prefers-reduced-motion: no-preference) {
-  a:nth-of-type(2) .logo {
-    animation: logo-spin infinite 20s linear;
+  .main-grid {
+    grid-template-columns: 1fr; /* Stack everything in 1 column */
+    height: auto; /* Let it grow tall */
   }
-}
 
-.card {
-  padding: 2em;
-}
+  .glass-card {
+    min-height: 250px; /* Ensure charts have space */
+  }
 
-.read-the-docs {
-  color: #888;
+  .big-temp {
+    font-size: 3rem; /* Smaller numbers */
+  }
+
+  .status-text {
+    font-size: 1rem;
+  }
+  
+  /* On mobile, make the log shorter */
+  .log-container {
+    max-height: 300px; 
+  }
 }
