@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # 1. The Database
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # 2. The Backend
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mongo
+    environment:
+      - MONGO_HOST=mongo  # Tells Python to look for the service above
+
+  # 3. The Frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+# Create a permanent storage for database so data survives restarts
+volumes:
+  mongo_data:
